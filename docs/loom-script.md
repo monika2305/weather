@@ -5,7 +5,7 @@ Target length: about 8 minutes. *Italics* are actions; plain text is what to say
 **Before recording**
 
 - Start the backend and frontend, and open <http://localhost:5173>.
-- Run Chicago → Denver once, so you know it works and what today's weather looks like. Keep it to 3 or 4 different trips an hour: Open-Meteo's free tier has hourly and daily limits, and if you reach one the app shows a message until the next hour or the next day.
+- Run Chicago → Denver once, so you know it works and what today's weather looks like. Use the same trip when you record, so the saved forecasts are reused (they last 3 hours, or until the backend restarts). Open-Meteo's free tier has hourly and daily limits, and if you reach one the app shows a message until the next hour or the next day.
 - Close `.env`. Never open it on screen: it holds the TomTom key.
 - Have these open in your editor: `risk.py`, `ranking.py`, `sampling.py`, `test_severe_weather.py`, and a terminal in `backend/` with the virtual environment active.
 

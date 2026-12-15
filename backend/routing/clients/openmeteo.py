@@ -43,10 +43,10 @@ def _fmt_hour(dt: datetime) -> str:
 def _rate_limit_message(body: str) -> str:
     """Plain wording for HTTP 429, whose body says which limit was reached."""
     if "Daily" in body:
-        return "Open-Meteo's free daily limit has been reached, so live forecasts are paused. Please try again tomorrow."
+        return "Weather limit reached for today. Try again tomorrow."
     if "Hourly" in body:
-        return "Open-Meteo's free hourly limit has been reached. Please try again in the next hour."
-    return "Open-Meteo is receiving too many requests. Please wait a minute and try again."
+        return "Weather limit reached for this hour. Try again in the next hour."
+    return "Too many weather requests at once. Wait a minute and try again."
 
 
 def _num(values, i):

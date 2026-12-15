@@ -14,6 +14,12 @@ body { margin: 0; }
 .sidebar h1 { font-size: 18px; margin: 0 0 12px; }
 .map-area { flex: 1; position: relative; }
 .map { height: 100%; width: 100%; }
+/* Shown over the map when a trip can't be planned, so the map is never just blank. */
+.map-message {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1000;
+  max-width: 80%; padding: 16px 20px; border: 1px solid #fecaca; border-radius: 8px;
+  background: #fef2f2; color: #991b1b; font-size: 16px; font-weight: 600; text-align: center;
+}
 
 .trip-form { display: flex; flex-direction: column; gap: 10px; }
 .trip-form label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 13px; flex: 1; }

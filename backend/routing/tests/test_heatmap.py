@@ -30,7 +30,7 @@ class HeatmapApiTests(SimpleTestCase):
         data = resp.json()
         self.assertEqual(post.call_count, 1)
         self.assertEqual(len(data["hours"]), 49)  # +0 h to +48 h inclusive
-        self.assertTrue(200 <= len(data["points"]) <= 400)
+        self.assertTrue(80 <= len(data["points"]) <= 120)
         self.assertEqual(len(data["points"]), data["grid"]["rows"] * data["grid"]["cols"])
         for p in data["points"]:
             # North: 50 mph wind with a light load is Severe. South: heavy snow is No Travel.
@@ -74,6 +74,30 @@ class HeatmapApiTests(SimpleTestCase):
             self.assertEqual(len(data["hours"]), 49)
             self.assertEqual(data["points"][0]["levels"], [0] * 49)
 
+    def test_one_request_when_the_cache_is_empty_and_none_when_it_is_full(self):
+        with mock_open_meteo(lambda lat, lon: "calm") as post:
+            self.get()
+            self.assertEqual(post.call_count, 1)
+            self.get()
+            self.get(north=43.001, east=-85.001)  # the same trip, with the route drawn slightly differently
+            self.assertEqual(post.call_count, 1)
+
+    def test_other_routes_and_dates_do_not_share_the_cache(self):
+        with mock_open_meteo(lambda lat, lon: "calm") as post:
+            self.get()
+            self.get(south=35, north=37)
+            self.assertEqual(post.call_count, 2)
+            self.get(departure=future(hours=72).isoformat())
+            self.assertEqual(post.call_count, 3)
+
+    def test_grid_always_covers_the_padded_area(self):
+        with mock_open_meteo(lambda lat, lon: "calm"):
+            bbox = self.get().json()["bbox"]
+        self.assertLessEqual(bbox["south"], 41 - 0.25)
+        self.assertGreaterEqual(bbox["north"], 43 + 0.25)
+        self.assertLessEqual(bbox["west"], -88 - 0.3)
+        self.assertGreaterEqual(bbox["east"], -85 + 0.3)
+
     def test_load_rules_apply(self):
         with mock_open_meteo(lambda lat, lon: "wind_50"):
             point = self.get(load_lb=35_000).json()["points"][0]
@@ -92,16 +116,16 @@ class HeatmapApiTests(SimpleTestCase):
 
     def test_rate_limit_errors_are_readable(self):
         for reason, expected in [
-            ("Daily API request limit exceeded. Please try again tomorrow.", "try again tomorrow"),
-            ("Hourly API request limit exceeded. Please try again in the next hour.", "in the next hour"),
-            ("Minutely API request limit exceeded. Please try again in one minute.", "wait a minute"),
+            ("Daily API request limit exceeded. Please try again tomorrow.", "Weather limit reached for today. Try again tomorrow."),
+            ("Hourly API request limit exceeded. Please try again in the next hour.", "Weather limit reached for this hour. Try again in the next hour."),
+            ("Minutely API request limit exceeded. Please try again in one minute.", "Too many weather requests at once. Wait a minute and try again."),
         ]:
             reply = mock.Mock(status_code=429, text='{"reason":"%s","error":true}' % reason)
-            with mock.patch("routing.clients.openmeteo.requests.post", return_value=reply):
+            with mock.patch("routing.clients.openmeteo.requests.post", return_value=reply) as post:
                 resp = self.get()
             self.assertEqual(resp.status_code, 502)
-            self.assertIn(expected, resp.json()["error"])
-            self.assertNotIn("{", resp.json()["error"])
+            self.assertEqual(resp.json()["error"], expected)
+            self.assertEqual(post.call_count, 1)  # no automatic retry
 
     def test_upstream_failure_is_a_502(self):
         with mock.patch("routing.clients.openmeteo.requests.post", return_value=mock.Mock(status_code=500, text="down")):

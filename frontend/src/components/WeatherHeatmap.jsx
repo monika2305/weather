@@ -11,6 +11,10 @@ const GRADIENT = {
   0.95: '#7e22ce', // No Travel (1.0)
 }
 
+// Each forecast point is drawn as four dots inside its own grid cell. This looks smoother
+// than one large dot and needs no extra forecasts.
+const QUARTERS = [[-0.25, -0.25], [-0.25, 0.25], [0.25, -0.25], [0.25, 0.25]]
+
 function cellPixels(map, heatmap) {
   const { lat_step: dLat, lon_step: dLon } = heatmap.grid
   const c = map.getCenter()
@@ -33,11 +37,11 @@ export default function WeatherHeatmap({ heatmap, hourIndex }) {
     }
   }, [map])
 
-  // Size each blob to the grid spacing so the grid reads as a continuous field
+  // Size each dot to the dot spacing (half a grid cell) so the grid reads as a continuous field
   // without neighbouring points stacking into a higher colour.
   useEffect(() => {
     const resize = () => {
-      const px = cellPixels(map, heatmap)
+      const px = cellPixels(map, heatmap) / 2
       layerRef.current?.setOptions({ radius: px * 0.55, blur: px * 0.45 })
     }
     resize()
@@ -46,10 +50,11 @@ export default function WeatherHeatmap({ heatmap, hourIndex }) {
   }, [map, heatmap])
 
   useEffect(() => {
+    const { lat_step: dLat, lon_step: dLon } = heatmap.grid
     const pts = []
     for (const p of heatmap.points) {
       const level = p.levels[hourIndex]
-      if (level) pts.push([p.lat, p.lon, level / 4])
+      if (level) for (const [y, x] of QUARTERS) pts.push([p.lat + y * dLat, p.lon + x * dLon, level / 4])
     }
     layerRef.current?.setLatLngs(pts)
   }, [heatmap, hourIndex])

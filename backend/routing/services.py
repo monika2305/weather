@@ -20,7 +20,7 @@ from .simplify import simplify
 FORECAST_DAYS = 16
 DEPARTURE_GRACE = timedelta(minutes=15)
 HEATMAP_HOURS = 48
-HEATMAP_TARGET_POINTS = 300
+HEATMAP_TARGET_POINTS = 100
 ROUTE_LABELS = "ABC"
 
 
@@ -179,7 +179,7 @@ def _grid(south: float, west: float, north: float, east: float, target: int) -> 
     mid_lat = math.radians((south + north) / 2)
     height = max(north - south, 1e-3)
     width = max((east - west) * max(math.cos(mid_lat), 0.1), 1e-3)
-    rows = max(2, round(math.sqrt(target * height / width)))
+    rows = max(2, math.ceil(math.sqrt(target * height / width)))
     cols = max(2, round(target / rows))
     lats = [south + (north - south) * r / (rows - 1) for r in range(rows)]
     lons = [west + (east - west) * c / (cols - 1) for c in range(cols)]
@@ -192,6 +192,10 @@ def build_heatmap(south: float, west: float, north: float, east: float, departur
     pad_lon = max((east - west) * 0.1, 0.25)
     south, north = max(south - pad_lat, -89.9), min(north + pad_lat, 89.9)
     west, east = max(west - pad_lon, -180), min(east + pad_lon, 180)
+    # Round outward to 0.1 degrees. Forecasts are cached by location and day, so the same trip
+    # gets the same grid, and the cached forecasts, even if TomTom's route shifts slightly.
+    south, west = math.floor(south * 10) / 10, math.floor(west * 10) / 10
+    north, east = math.ceil(north * 10) / 10, math.ceil(east * 10) / 10
 
     lats, lons = _grid(south, west, north, east, HEATMAP_TARGET_POINTS)
     coords = [(lat, lon) for lat in lats for lon in lons]

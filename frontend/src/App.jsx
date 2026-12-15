@@ -92,6 +92,7 @@ export default function App() {
           showHeatmap={showHeatmap}
           hourIndex={hourIndex}
         />
+        {error && !error.fields && <div className="map-message">{error.message}</div>}
         {result && (
           <ForecastSlider
             heatmap={heatmap}

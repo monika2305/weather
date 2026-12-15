@@ -5,6 +5,7 @@ function toLocalInput(date) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
+// The next full hour, so a new user never starts with a past time.
 function defaultDeparture() {
   const d = new Date(Date.now() + 60 * 60 * 1000)
   d.setMinutes(0, 0, 0)
@@ -17,10 +18,13 @@ export default function TripForm({ onSubmit, loading, fieldErrors }) {
   const [departure, setDeparture] = useState(defaultDeparture)
   const [loadLb, setLoadLb] = useState(40000)
   const [intervalMiles, setIntervalMiles] = useState(10)
-  const [minDeparture] = useState(() => toLocalInput(new Date()))
+  const [isPast, setIsPast] = useState(false)
 
   const submit = (e) => {
     e.preventDefault()
+    const past = new Date(departure) < new Date()
+    setIsPast(past)
+    if (past) return // don't send a request that can't succeed
     onSubmit({
       origin,
       destination,
@@ -51,11 +55,17 @@ export default function TripForm({ onSubmit, loading, fieldErrors }) {
         <input
           type="datetime-local"
           value={departure}
-          min={minDeparture}
-          onChange={(e) => setDeparture(e.target.value)}
+          onChange={(e) => {
+            setDeparture(e.target.value)
+            setIsPast(false)
+          }}
           required
         />
-        {err('departure')}
+        {isPast ? (
+          <span role="alert" className="field-error">This departure time has already passed. Choose a later time.</span>
+        ) : (
+          err('departure')
+        )}
       </label>
       <div className="row">
         <label>

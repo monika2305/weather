@@ -33,7 +33,7 @@ Only TomTom needs a key. Open-Meteo is free and keyless.
 
 Put the key in `.env` **only**. `.env` is ignored by git; `.env.example` is committed, so leave its key line empty. Restart the backend after changing `.env`.
 
-Open-Meteo's free tier allows 600 calls a minute, 5,000 an hour and 10,000 a day, and is for non-commercial use. Each location in a batch appears to count as a call, so a long trip costs several hundred: Chicago → Denver with 10-mile checkpoints uses about 350 for the routes and 300 for the heatmap. That is roughly 15 different trips a day. If the app says the hourly limit has been reached, wait for the next hour; if it says the daily limit, wait until the next day. Both limits belong to your internet address, so other people on the same network can use them up too. Planning the same trip again within an hour, even with another load or another departure time on the same UTC days, mostly reuses cached forecasts. 25- or 50-mile checkpoints also use fewer calls.
+Open-Meteo's free tier allows 600 calls a minute, 5,000 an hour and 10,000 a day, and is for non-commercial use. Each location in a batch appears to count as a call, so a long trip costs several hundred: Chicago → Denver with 10-mile checkpoints uses about 350 for the routes and 100 for the heatmap. **That is about 22 different trips a day, or 11 an hour.** When a limit is reached, the app says so and does not retry: "Weather limit reached for today. Try again tomorrow." (or the same for the hour). Both limits belong to your internet address, so other people on the same network can use them up too. Planning the same trip again within 3 hours, even with another load or another departure time on the same UTC days, mostly reuses cached forecasts. 25- or 50-mile checkpoints also use fewer calls.
 
 ### 2. Backend
 
@@ -73,7 +73,7 @@ The tests do not call TomTom or Open-Meteo. The API tests mock both services.
 | `test_sampling.py` | Checkpoint spacing, the destination checkpoint, segment lengths summing to the route length, ETA, nearest-hour rounding |
 | `test_severe_weather.py` | Synthetic storms (wind 55 / 50 / 40 mph, heavy rain, heavy snow, exactly 1.00 in/hr rain and 3.0 in/hr snow) run from Open-Meteo-shaped JSON through to the API response, with every load rule, and the "every route is Not recommended" case |
 | `test_simplify.py` | The 50 m tolerance, and that results are identical with and without simplification |
-| `test_heatmap.py` | `GET /api/heatmap/`: one upstream request, 49 hours, slider labels that start at the departure time, padding, caching, load rules, errors |
+| `test_heatmap.py` | `GET /api/heatmap/`: one upstream request per trip and none when cached, no retry at the limit, 49 hours, slider labels that start at the departure time, padding, caching, load rules, errors |
 | `test_api.py` | `/api/routes/` end to end, validation errors, the 16-day window, request parameters sent to TomTom and Open-Meteo |
 
 The storm fixtures in `backend/routing/tests/fixtures/severe/` are synthetic and labelled that way. The other files in `fixtures/` are trimmed real responses.
@@ -95,10 +95,10 @@ The storm fixtures in `backend/routing/tests/fixtures/severe/` are synthetic and
 2. **Route:** one TomTom request with `travelMode=truck`, `vehicleCommercial=true`, `vehicleWeight`, `maxAlternatives=2` and `departAt`. This returns up to 3 routes. If TomTom returns fewer, the app shows only those and says so. It never invents routes.
 3. **Sample checkpoints** every N miles along each route's shape, plus one at the destination. Each checkpoint stands for the N miles *before* it. The last one stands for whatever remains, so the segment lengths add up to the route length.
 4. **ETA** = departure + distance ÷ the route's average speed, where average speed = TomTom length ÷ TomTom travel time.
-5. **Forecast:** all checkpoints of a route go to Open-Meteo in **one** batched POST request (`wind_speed_unit=mph`, `precipitation_unit=inch`). Each checkpoint uses the forecast hour nearest its ETA. Whole UTC days are fetched and cached for 1 h, so another departure time on the same days can reuse them.
+5. **Forecast:** all checkpoints of a route go to Open-Meteo in **one** batched POST request (`wind_speed_unit=mph`, `precipitation_unit=inch`). Each checkpoint uses the forecast hour nearest its ETA. Whole UTC days are fetched and cached for 3 h, so another departure time on the same days can reuse them.
 6. **Classify** wind, rain and snow, apply the load rules, and take the worst of the three as the checkpoint's level.
 7. **Rank** the routes (see below).
-8. **Heatmap:** a grid of about 300 points over the routes' bounding box, padded by 10% (at least 0.25°). The backend fetches hours +0 to +48 from departure for every point in **one** Open-Meteo request and returns the overall risk level per hour. The forecast is cached for 1 h. The slider then redraws in the browser without calling the backend again.
+8. **Heatmap:** a grid of about 100 points over the routes' bounding box, padded by 10% (at least 0.25°) and rounded outward to 0.1°. The backend fetches hours +0 to +48 from departure for every point in **one** Open-Meteo request and returns the overall risk level per hour. The forecast is cached for 3 h by location and day, so reopening the same trip needs no new request and different routes or dates never share results. Restarting the backend clears the cache. The slider then redraws in the browser without calling the backend again.
 
 ### Weather fields
 
@@ -274,5 +274,5 @@ The browser also draws about 2,200 points instead of about 40,000.
 
 - ETAs use each route's average speed, as the spec asks, so time lost to slow stretches is spread evenly along the route. No rest breaks or hours-of-service limits are modelled.
 - Forecasts are hourly and come from one point per checkpoint; conditions between checkpoints are not sampled. A smaller interval gives finer coverage.
-- The heatmap is a visual aid. `leaflet.heat` blends neighbouring points, so the exact level of any spot comes from the checkpoint markers and popups, not from heatmap colours. Low-risk areas are drawn transparent.
+- The heatmap is a visual aid with about 100 forecast points, roughly 80 miles apart on a trip like Chicago → Denver, so it can miss small storms. `leaflet.heat` blends neighbouring points, so the exact level of any spot comes from the checkpoint markers and popups, not from heatmap colours. Low-risk areas are drawn transparent.
 - The in-memory cache is per process. Use Redis or Memcached if you deploy with several workers.
