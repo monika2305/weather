@@ -55,7 +55,7 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:5173>. The Vite dev server proxies `/api` to `http://127.0.0.1:8000`. To use a backend somewhere else, set `VITE_API_BASE` (for example `VITE_API_BASE=https://api.example.com`) and add the frontend's origin to `CORS_ALLOWED_ORIGINS` in `.env`.
+Open <http://localhost:5173>. The Vite dev server proxies `/api` to `http://127.0.0.1:8000`. Opening port 8000 directly only shows a short page with a link to the app. To use a backend somewhere else, set `VITE_API_BASE` (for example `VITE_API_BASE=https://api.example.com`) and add the frontend's origin to `CORS_ALLOWED_ORIGINS` in `.env`.
 
 ### 4. Tests
 
