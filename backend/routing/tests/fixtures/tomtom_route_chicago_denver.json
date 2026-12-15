@@ -1,0 +1,188 @@
+{
+  "formatVersion": "0.0.12",
+  "routes": [
+    {
+      "summary": {
+        "lengthInMeters": 1619492,
+        "travelTimeInSeconds": 49716,
+        "trafficDelayInSeconds": 0,
+        "trafficLengthInMeters": 0,
+        "departureTime": "2026-12-14T06:00:00-06:00",
+        "arrivalTime": "2026-12-14T18:48:36-07:00"
+      },
+      "legs": [
+        {
+          "summary": {
+            "lengthInMeters": 1619492,
+            "travelTimeInSeconds": 49716,
+            "trafficDelayInSeconds": 0,
+            "trafficLengthInMeters": 0,
+            "departureTime": "2026-12-14T06:00:00-06:00",
+            "arrivalTime": "2026-12-14T18:48:36-07:00"
+          },
+          "points": [
+            {
+              "latitude": 41.88323,
+              "longitude": -87.6324
+            },
+            {
+              "latitude": 41.8835,
+              "longitude": -87.63241
+            },
+            {
+              "latitude": 41.88354,
+              "longitude": -87.63241
+            },
+            {
+              "latitude": 39.73845,
+              "longitude": -104.98562
+            },
+            {
+              "latitude": 39.73845,
+              "longitude": -104.98535
+            },
+            {
+              "latitude": 39.73845,
+              "longitude": -104.98486
+            }
+          ],
+          "_fixture_note": "points trimmed from 10745 to 6 (first 3 + last 3)"
+        }
+      ],
+      "sections": [
+        {
+          "startPointIndex": 0,
+          "endPointIndex": 10744,
+          "sectionType": "TRAVEL_MODE",
+          "travelMode": "truck"
+        }
+      ]
+    },
+    {
+      "summary": {
+        "lengthInMeters": 1878291,
+        "travelTimeInSeconds": 58719,
+        "trafficDelayInSeconds": 0,
+        "trafficLengthInMeters": 0,
+        "departureTime": "2026-12-14T06:00:00-06:00",
+        "arrivalTime": "2026-12-14T21:18:39-07:00",
+        "deviationDistance": 1566,
+        "deviationTime": 232,
+        "deviationPoint": {
+          "latitude": 41.88169,
+          "longitude": -87.64599
+        }
+      },
+      "legs": [
+        {
+          "summary": {
+            "lengthInMeters": 1878291,
+            "travelTimeInSeconds": 58719,
+            "trafficDelayInSeconds": 0,
+            "trafficLengthInMeters": 0,
+            "departureTime": "2026-12-14T06:00:00-06:00",
+            "arrivalTime": "2026-12-14T21:18:39-07:00"
+          },
+          "points": [
+            {
+              "latitude": 41.88323,
+              "longitude": -87.6324
+            },
+            {
+              "latitude": 41.8835,
+              "longitude": -87.63241
+            },
+            {
+              "latitude": 41.88354,
+              "longitude": -87.63241
+            },
+            {
+              "latitude": 39.73845,
+              "longitude": -104.98562
+            },
+            {
+              "latitude": 39.73845,
+              "longitude": -104.98535
+            },
+            {
+              "latitude": 39.73845,
+              "longitude": -104.98486
+            }
+          ],
+          "_fixture_note": "points trimmed from 13792 to 6 (first 3 + last 3)"
+        }
+      ],
+      "sections": [
+        {
+          "startPointIndex": 0,
+          "endPointIndex": 13791,
+          "sectionType": "TRAVEL_MODE",
+          "travelMode": "truck"
+        }
+      ]
+    },
+    {
+      "summary": {
+        "lengthInMeters": 2153202,
+        "travelTimeInSeconds": 68552,
+        "trafficDelayInSeconds": 0,
+        "trafficLengthInMeters": 0,
+        "departureTime": "2026-12-14T06:00:00-06:00",
+        "arrivalTime": "2026-12-15T00:02:32-07:00",
+        "deviationDistance": 1233,
+        "deviationTime": 209,
+        "deviationPoint": {
+          "latitude": 41.88444,
+          "longitude": -87.6455
+        }
+      },
+      "legs": [
+        {
+          "summary": {
+            "lengthInMeters": 2153202,
+            "travelTimeInSeconds": 68552,
+            "trafficDelayInSeconds": 0,
+            "trafficLengthInMeters": 0,
+            "departureTime": "2026-12-14T06:00:00-06:00",
+            "arrivalTime": "2026-12-15T00:02:32-07:00"
+          },
+          "points": [
+            {
+              "latitude": 41.88323,
+              "longitude": -87.6324
+            },
+            {
+              "latitude": 41.8835,
+              "longitude": -87.63241
+            },
+            {
+              "latitude": 41.88354,
+              "longitude": -87.63241
+            },
+            {
+              "latitude": 39.73845,
+              "longitude": -104.98562
+            },
+            {
+              "latitude": 39.73845,
+              "longitude": -104.98535
+            },
+            {
+              "latitude": 39.73845,
+              "longitude": -104.98486
+            }
+          ],
+          "_fixture_note": "points trimmed from 15725 to 6 (first 3 + last 3)"
+        }
+      ],
+      "sections": [
+        {
+          "startPointIndex": 0,
+          "endPointIndex": 15724,
+          "sectionType": "TRAVEL_MODE",
+          "travelMode": "truck"
+        }
+      ]
+    }
+  ]
+}

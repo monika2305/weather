@@ -1,0 +1,61 @@
+{
+  "summary": {
+    "query": "chicago il",
+    "queryType": "NON_NEAR",
+    "queryTime": 3,
+    "numResults": 1,
+    "offset": 0,
+    "totalResults": 344,
+    "fuzzyLevel": 1
+  },
+  "results": [
+    {
+      "type": "Geography",
+      "id": "KGdN5SaiPg8N_KCGUOyGcg",
+      "score": 4.8443818092,
+      "entityType": "Municipality",
+      "matchConfidence": {
+        "score": 1
+      },
+      "address": {
+        "municipality": "Chicago",
+        "countrySubdivision": "IL",
+        "countrySubdivisionName": "Illinois",
+        "countrySubdivisionCode": "IL",
+        "countryCode": "US",
+        "country": "United States",
+        "countryCodeISO3": "USA",
+        "freeformAddress": "Chicago, IL"
+      },
+      "position": {
+        "lat": 41.883229,
+        "lon": -87.632398
+      },
+      "viewport": {
+        "topLeftPoint": {
+          "lat": 42.02311,
+          "lon": -87.94003
+        },
+        "btmRightPoint": {
+          "lat": 41.64454,
+          "lon": -87.52366
+        }
+      },
+      "boundingBox": {
+        "topLeftPoint": {
+          "lat": 42.023105,
+          "lon": -87.940025
+        },
+        "btmRightPoint": {
+          "lat": 41.644541,
+          "lon": -87.523661
+        }
+      },
+      "dataSources": {
+        "geometry": {
+          "id": "e96896ae-b90e-4bd1-b14a-f3343b8619e3"
+        }
+      }
+    }
+  ]
+}

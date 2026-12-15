@@ -1,0 +1,35 @@
+{
+  "_note": "SYNTHETIC test data in Open-Meteo's response shape; not a real forecast. Tests repeat this hour over the requested range.",
+  "latitude": 41.88,
+  "longitude": -87.63,
+  "timezone": "GMT",
+  "utc_offset_seconds": 0,
+  "hourly_units": {
+    "time": "unixtime",
+    "wind_speed_10m": "mp/h",
+    "wind_gusts_10m": "mp/h",
+    "rain": "inch",
+    "showers": "inch",
+    "snowfall": "inch"
+  },
+  "hourly": {
+    "time": [
+      1797292800
+    ],
+    "wind_speed_10m": [
+      12.0
+    ],
+    "wind_gusts_10m": [
+      25.0
+    ],
+    "rain": [
+      0.01
+    ],
+    "showers": [
+      0.09
+    ],
+    "snowfall": [
+      0.0
+    ]
+  }
+}
