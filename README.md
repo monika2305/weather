@@ -235,6 +235,18 @@ Observations:
 - Checkpoint miles are measured along the shape, and the shape length comes within 0.2% of TomTom's `lengthInMeters` (1,004.3 vs 1,006.3 mi for route 1).
 - The response was about 1 MB, mostly route geometry (about 40,000 points across 3 routes). It is now about 196 KB; see below.
 
+### Final live check
+
+Run on 2026-12-15 at 05:02 UTC with live TomTom and Open-Meteo data: Chicago, IL → Denver, CO, 40,000 lb, 10-mile checkpoints, departing 2026-12-16 at 04:30 UTC (10:00 AM local time, UTC+5:30). `POST /api/routes/` returned HTTP 200 with **3 routes**, and Route A was recommended. No route had any High, Severe or No Travel miles.
+
+| Rank | Route | Moderate miles | Average risk | Travel time |
+|---|---|---|---|---|
+| 1 | A (recommended) | 70 | 0.07 | 13 h 52 min |
+| 2 | B | 250 | 0.215 | 16 h 24 min |
+| 3 | C | 300 | 0.225 | 19 h 27 min |
+
+In the browser, the heatmap label started at the departure time, the checkpoint markers matched the legend, and the popups opened on click. The screenshot at the top of this page is from this check.
+
 ### Simplified route shapes
 
 `geometry_simplified` is a Douglas–Peucker simplification of TomTom's full route shape with a 50 m tolerance. The full shape stays on the server and is not sent. It is for drawing only: checkpoints, ETAs and risk always come from the full shape, and a test checks that they are identical either way.
