@@ -4,6 +4,10 @@ Plans up to three truck routes between two places, forecasts the weather each tr
 
 ![Three Chicago to Denver truck routes with checkpoints, a checkpoint popup and the weather heatmap](docs/screenshots/chicago-denver.jpg)
 
+The start screen, before a trip is planned:
+
+![Start screen with the trip form on the left and an empty map of the United States on the right](docs/screenshots/start-screen.webp)
+
 - **Backend:** Django + Django REST Framework (`backend/`)
 - **Frontend:** React + Vite + Leaflet (`frontend/`)
 - **Routing and geocoding:** [TomTom Routing API](https://developer.tomtom.com/routing-api/documentation) (truck mode) and TomTom Search
@@ -29,7 +33,7 @@ Only TomTom needs a key. Open-Meteo is free and keyless.
 
 Put the key in `.env` **only**. `.env` is ignored by git; `.env.example` is committed, so leave its key line empty. Restart the backend after changing `.env`.
 
-Open-Meteo's free tier allows 600 calls a minute, 5,000 an hour and 10,000 a day, and is for non-commercial use. Each location in a batch appears to count as a call, so a long trip costs several hundred: Chicago → Denver with 10-mile checkpoints uses about 350 for the routes and 300 for the heatmap. If you see "Hourly API request limit exceeded", wait for the next hour, or use 25- or 50-mile checkpoints. Repeating exactly the same trip within 30 minutes is served from the cache.
+Open-Meteo's free tier allows 600 calls a minute, 5,000 an hour and 10,000 a day, and is for non-commercial use. Each location in a batch appears to count as a call, so a long trip costs several hundred: Chicago → Denver with 10-mile checkpoints uses about 350 for the routes and 300 for the heatmap. That is roughly 15 different trips a day. If the app says the hourly limit has been reached, wait for the next hour; if it says the daily limit, wait until the next day. Both limits belong to your internet address, so other people on the same network can use them up too. Planning the same trip again within an hour, even with another load or another departure time on the same UTC days, mostly reuses cached forecasts. 25- or 50-mile checkpoints also use fewer calls.
 
 ### 2. Backend
 
@@ -91,10 +95,10 @@ The storm fixtures in `backend/routing/tests/fixtures/severe/` are synthetic and
 2. **Route:** one TomTom request with `travelMode=truck`, `vehicleCommercial=true`, `vehicleWeight`, `maxAlternatives=2` and `departAt`. This returns up to 3 routes. If TomTom returns fewer, the app shows only those and says so. It never invents routes.
 3. **Sample checkpoints** every N miles along each route's shape, plus one at the destination. Each checkpoint stands for the N miles *before* it. The last one stands for whatever remains, so the segment lengths add up to the route length.
 4. **ETA** = departure + distance ÷ the route's average speed, where average speed = TomTom length ÷ TomTom travel time.
-5. **Forecast:** all checkpoints of a route go to Open-Meteo in **one** batched POST request (`wind_speed_unit=mph`, `precipitation_unit=inch`). Each checkpoint uses the forecast hour nearest its ETA. Forecasts are cached for 30 min.
+5. **Forecast:** all checkpoints of a route go to Open-Meteo in **one** batched POST request (`wind_speed_unit=mph`, `precipitation_unit=inch`). Each checkpoint uses the forecast hour nearest its ETA. Whole UTC days are fetched and cached for 1 h, so another departure time on the same days can reuse them.
 6. **Classify** wind, rain and snow, apply the load rules, and take the worst of the three as the checkpoint's level.
 7. **Rank** the routes (see below).
-8. **Heatmap:** a grid of about 300 points over the routes' bounding box, padded by 10% (at least 0.25°). The backend fetches hours +0 to +48 from departure for every point in **one** Open-Meteo request and returns the overall risk level per hour. The forecast is cached for 30 min. The slider then redraws in the browser without calling the backend again.
+8. **Heatmap:** a grid of about 300 points over the routes' bounding box, padded by 10% (at least 0.25°). The backend fetches hours +0 to +48 from departure for every point in **one** Open-Meteo request and returns the overall risk level per hour. The forecast is cached for 1 h. The slider then redraws in the browser without calling the backend again.
 
 ### Weather fields
 

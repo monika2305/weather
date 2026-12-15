@@ -4,6 +4,10 @@ Coordinates are sent in batches (POST, so URL length never limits a batch).
 Units are requested as mph and inches, so the values compare directly with
 the risk thresholds. Rain is `rain + showers` (large-scale + convective);
 snow is `snowfall` (inches of snow per hour).
+
+The free tier has minute, hourly and daily limits, and every location counts.
+Whole UTC days are fetched and cached, so planning the same trip again with
+another departure time on those days does not use up more of the limit.
 """
 from __future__ import annotations
 
@@ -34,6 +38,15 @@ class HourlyWeather:
 
 def _fmt_hour(dt: datetime) -> str:
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M")
+
+
+def _rate_limit_message(body: str) -> str:
+    """Plain wording for HTTP 429, whose body says which limit was reached."""
+    if "Daily" in body:
+        return "Open-Meteo's free daily limit has been reached, so live forecasts are paused. Please try again tomorrow."
+    if "Hourly" in body:
+        return "Open-Meteo's free hourly limit has been reached. Please try again in the next hour."
+    return "Open-Meteo is receiving too many requests. Please wait a minute and try again."
 
 
 def _num(values, i):
@@ -69,10 +82,13 @@ def _parse_location(loc: dict) -> list[HourlyWeather]:
 def fetch_hourly(
     coords: list[tuple[float, float]], start: datetime, end: datetime
 ) -> list[list[HourlyWeather]]:
-    """Hourly forecasts for each coordinate from `start` to `end` (UTC hours, inclusive).
+    """Hourly forecasts for each coordinate, covering at least `start` to `end`.
 
+    The range is widened to whole UTC days so the cache can be reused (see above).
     Returns one list per input coordinate, in the same order.
     """
+    start = start.astimezone(timezone.utc).replace(hour=0)
+    end = end.astimezone(timezone.utc).replace(hour=23)
     rounded = [(round(lat, COORD_DECIMALS), round(lon, COORD_DECIMALS)) for lat, lon in coords]
     start_s, end_s = _fmt_hour(start), _fmt_hour(end)
     results: list[list[HourlyWeather] | None] = [None] * len(rounded)
@@ -102,6 +118,8 @@ def fetch_hourly(
             resp = requests.post(FORECAST_URL, data=data, timeout=settings.HTTP_TIMEOUT_SECONDS)
         except requests.RequestException as exc:
             raise ExternalAPIError(f"Open-Meteo request failed: {exc}") from exc
+        if resp.status_code == 429:
+            raise ExternalAPIError(_rate_limit_message(resp.text))
         if resp.status_code != 200:
             raise ExternalAPIError(f"Open-Meteo error {resp.status_code}: {resp.text[:300]}")
         payload = resp.json()
