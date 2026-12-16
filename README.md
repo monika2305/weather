@@ -1,5 +1,9 @@
 # Weather-Aware Truck Routing
 
+**Live app:** <https://weather-three-ochre-64.vercel.app> · **Backend API:** <https://weather-truck-routing-api-qm66.onrender.com>
+
+The backend is on a free plan that sleeps when idle, so the first trip can take an extra minute.
+
 Plans up to three truck routes between two places, forecasts the weather each truck will meet at every checkpoint along the way, rates the risk at each checkpoint, and recommends the safest route.
 
 ![Three Chicago to Denver truck routes with checkpoints, a checkpoint popup and the weather heatmap](docs/screenshots/chicago-denver.jpg)
@@ -182,7 +186,7 @@ Errors are returned as `{"error": "...", "fields": {...}}` with status 400 (bad 
 
 ## Hosting
 
-- **Backend on Render:** `render.yaml` holds the settings. Render asks for `TOMTOM_API_KEY` and `CORS_ALLOWED_ORIGINS` (the frontend's address); neither is stored in the repository.
+- **Backend on Render:** `render.yaml` holds the settings. `CORS_ALLOWED_ORIGINS` there is the frontend's address. Render asks for `TOMTOM_API_KEY`, which is never stored in the repository.
 - **Frontend on Vercel:** set the root directory to `frontend` and `VITE_API_BASE` to the backend's address.
 
 ## API verification
