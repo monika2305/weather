@@ -180,6 +180,11 @@ The response has `routes[]`, each with `rank`, `recommended`, `summary` (miles p
 
 Errors are returned as `{"error": "...", "fields": {...}}` with status 400 (bad input, a trip outside the forecast window, or no route found) or 502 (a third-party API failed, or the TomTom key is missing).
 
+## Hosting
+
+- **Backend on Render:** `render.yaml` holds the settings. Render asks for `TOMTOM_API_KEY` and `CORS_ALLOWED_ORIGINS` (the frontend's address); neither is stored in the repository.
+- **Frontend on Vercel:** set the root directory to `frontend` and `VITE_API_BASE` to the backend's address.
+
 ## API verification
 
 Checked live on 2026-12-14 for a Chicago, IL → Denver, CO trip with a 40,000 lb load, departing about 2 hours ahead. Sample responses are in `backend/routing/tests/fixtures/`, with no key values in them; the route geometry is trimmed to the first 3 and last 3 points of each leg.
@@ -241,15 +246,17 @@ Observations:
 
 ### Final live check
 
-Run on 2026-12-15 at 05:02 UTC with live TomTom and Open-Meteo data: Chicago, IL → Denver, CO, 40,000 lb, 10-mile checkpoints, departing 2026-12-16 at 04:30 UTC (10:00 AM local time, UTC+5:30). `POST /api/routes/` returned HTTP 200 with **3 routes**, and Route A was recommended. No route had any High, Severe or No Travel miles.
+Run on 2026-12-16 at 03:44 UTC (9:14 AM local time, UTC+5:30) with live TomTom and Open-Meteo data: Chicago, IL → Denver, CO, 40,000 lb, 10-mile checkpoints, departing 2026-12-17 at 10:00 AM local time (04:30 UTC). `POST /api/routes/` returned HTTP 200 with **3 routes** in about 20 s, with `geometry_simplified` and no full `geometry` field. Route A was recommended. The weather was calm: no route had any High, Severe or No Travel miles.
 
 | Rank | Route | Moderate miles | Average risk | Travel time |
 |---|---|---|---|---|
-| 1 | A (recommended) | 70 | 0.07 | 13 h 52 min |
-| 2 | B | 250 | 0.215 | 16 h 24 min |
-| 3 | C | 300 | 0.225 | 19 h 27 min |
+| 1 | A (recommended) | 0 | 0.000 | 13 h 49 min |
+| 2 | B | 0 | 0.000 | 16 h 21 min |
+| 3 | C | 10 | 0.007 | 19 h 24 min |
 
-In the browser, the heatmap label started at the departure time, the checkpoint markers matched the legend, and the popups opened on click. The screenshot at the top of this page is from this check.
+In the browser, the heatmap (98 points) started at 10:00 AM, every Route A marker matched the legend, and the checkpoint popup opened on click. The screenshot at the top of this page is from this check.
+
+An earlier attempt at 03:40 UTC failed because Open-Meteo took longer than the 20 s timeout then in use. Weather requests now have 60 s, and a timeout shows a plain message.
 
 ### Simplified route shapes
 

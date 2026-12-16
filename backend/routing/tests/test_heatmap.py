@@ -2,6 +2,7 @@
 from datetime import timedelta
 from unittest import mock
 
+import requests
 from django.core.cache import cache
 from django.test import SimpleTestCase
 from rest_framework.test import APIClient
@@ -126,6 +127,14 @@ class HeatmapApiTests(SimpleTestCase):
             self.assertEqual(resp.status_code, 502)
             self.assertEqual(resp.json()["error"], expected)
             self.assertEqual(post.call_count, 1)  # no automatic retry
+
+    def test_slow_weather_service_has_a_readable_error(self):
+        with mock.patch("routing.clients.openmeteo.requests.post", side_effect=requests.ReadTimeout("raw details")):
+            resp = self.get()
+        self.assertEqual(resp.status_code, 502)
+        self.assertEqual(
+            resp.json()["error"], "The weather service took too long to answer. Try again in a few minutes."
+        )
 
     def test_upstream_failure_is_a_502(self):
         with mock.patch("routing.clients.openmeteo.requests.post", return_value=mock.Mock(status_code=500, text="down")):

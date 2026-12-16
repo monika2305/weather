@@ -115,7 +115,9 @@ def fetch_hourly(
             "end_hour": end_s,
         }
         try:
-            resp = requests.post(FORECAST_URL, data=data, timeout=settings.HTTP_TIMEOUT_SECONDS)
+            resp = requests.post(FORECAST_URL, data=data, timeout=settings.WEATHER_TIMEOUT_SECONDS)
+        except requests.Timeout as exc:
+            raise ExternalAPIError("The weather service took too long to answer. Try again in a few minutes.") from exc
         except requests.RequestException as exc:
             raise ExternalAPIError(f"Open-Meteo request failed: {exc}") from exc
         if resp.status_code == 429:
